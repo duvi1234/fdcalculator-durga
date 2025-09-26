@@ -22,6 +22,7 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart";
+import { Input } from "@/components/ui/input";
 import { Pie, PieChart, Cell } from "recharts";
 import { getAiInsights, getAiSuitability } from "@/lib/actions";
 import { formatCurrency } from "@/lib/utils";
@@ -75,6 +76,19 @@ export function InvestmentCalculator() {
     });
   };
 
+  const handleInputChange = (setter: (value: number) => void, min: number, max: number) => (e: React.ChangeEvent<HTMLInputElement>) => {
+    let value = Number(e.target.value);
+    if (value > max) value = max;
+    setter(value);
+  };
+  
+  const handleInputBlur = (setter: (value: number) => void, min: number) => (e: React.ChangeEvent<HTMLInputElement>) => {
+    let value = Number(e.target.value);
+    if (value < min) {
+      setter(min);
+    }
+  };
+
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
       <div className="space-y-6 lg:space-y-8">
@@ -82,15 +96,27 @@ export function InvestmentCalculator() {
           <CardHeader>
             <CardTitle>Investment Parameters</CardTitle>
             <CardDescription>
-              Adjust the sliders to match your investment plan.
+              Adjust the sliders or enter values to match your investment plan.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-8">
             <div className="space-y-2">
-              <label className="flex items-center justify-between text-sm font-medium">
-                <span className="flex items-center gap-2"><Wallet className="w-4 h-4" />Investment Amount</span>
-                <span className="font-bold text-lg">{formatCurrency(investment)}</span>
-              </label>
+              <div className="flex items-center justify-between text-sm font-medium">
+                <label htmlFor="investment-amount" className="flex items-center gap-2"><Wallet className="w-4 h-4" />Investment Amount</label>
+                <div className="relative">
+                  <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-sm">$</span>
+                  <Input
+                    id="investment-amount"
+                    type="number"
+                    value={investment}
+                    onChange={handleInputChange(setInvestment, 1000, 1000000)}
+                    onBlur={handleInputBlur(setInvestment, 1000)}
+                    className="w-36 pl-6 pr-2 text-right font-bold text-lg"
+                    min={1000}
+                    max={1000000}
+                  />
+                </div>
+              </div>
               <Slider
                 value={[investment]}
                 onValueChange={(v) => setInvestment(v[0])}
@@ -101,10 +127,23 @@ export function InvestmentCalculator() {
               />
             </div>
             <div className="space-y-2">
-              <label className="flex items-center justify-between text-sm font-medium">
-                <span className="flex items-center gap-2"><Percent className="w-4 h-4" />Annual Interest Rate</span>
-                <span className="font-bold text-lg">{rate}%</span>
-              </label>
+              <div className="flex items-center justify-between text-sm font-medium">
+                <label htmlFor="interest-rate" className="flex items-center gap-2"><Percent className="w-4 h-4" />Annual Interest Rate</label>
+                 <div className="relative">
+                  <Input
+                    id="interest-rate"
+                    type="number"
+                    value={rate}
+                    onChange={handleInputChange(setRate, 1, 20)}
+                    onBlur={handleInputBlur(setRate, 1)}
+                    className="w-24 pr-6 text-right font-bold text-lg"
+                    min={1}
+                    max={20}
+                    step={0.5}
+                  />
+                   <span className="absolute inset-y-0 right-0 flex items-center pr-3 text-sm">%</span>
+                </div>
+              </div>
               <Slider
                 value={[rate]}
                 onValueChange={(v) => setRate(v[0])}
@@ -115,10 +154,21 @@ export function InvestmentCalculator() {
               />
             </div>
             <div className="space-y-2">
-              <label className="flex items-center justify-between text-sm font-medium">
-                <span className="flex items-center gap-2"><CalendarDays className="w-4 h-4" />Time Period (Years)</span>
-                <span className="font-bold text-lg">{years} years</span>
-              </label>
+              <div className="flex items-center justify-between text-sm font-medium">
+                <label htmlFor="time-period" className="flex items-center gap-2"><CalendarDays className="w-4 h-4" />Time Period (Years)</label>
+                <div className="relative">
+                  <Input
+                    id="time-period"
+                    type="number"
+                    value={years}
+                    onChange={handleInputChange(setYears, 1, 50)}
+                    onBlur={handleInputBlur(setYears, 1)}
+                    className="w-24 pr-2 text-right font-bold text-lg"
+                    min={1}
+                    max={50}
+                  />
+                </div>
+              </div>
               <Slider
                 value={[years]}
                 onValueChange={(v) => setYears(v[0])}
@@ -168,7 +218,10 @@ export function InvestmentCalculator() {
               <PieChart>
                 <ChartTooltip
                   cursor={false}
-                  content={<ChartTooltipContent hideLabel />}
+                  content={<ChartTooltipContent 
+                    hideLabel 
+                    formatter={(value, name) => [formatCurrency(value), name]}
+                  />}
                 />
                 <Pie data={chartData} dataKey="value" nameKey="name" innerRadius={60} strokeWidth={5}>
                   {chartData.map((entry, index) => (
@@ -244,3 +297,4 @@ export function InvestmentCalculator() {
     </div>
   );
 }
+
