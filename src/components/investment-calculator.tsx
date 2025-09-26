@@ -31,15 +31,18 @@ import { Wallet, Percent, CalendarDays, Bot } from "lucide-react";
 const COLORS = ["hsl(var(--chart-1))", "hsl(var(--chart-2))"];
 
 export function InvestmentCalculator() {
-  const [investment, setInvestment] = useState(50000);
-  const [rate, setRate] = useState(7);
-  const [years, setYears] = useState(10);
+  const [investment, setInvestment] = useState<number | undefined>(undefined);
+  const [rate, setRate] = useState<number | undefined>(undefined);
+  const [years, setYears] = useState<number | undefined>(undefined);
 
   const [aiSuitability, setAiSuitability] = useState("");
   const [aiInsights, setAiInsights] = useState("");
   const [isPending, startTransition] = useTransition();
 
   const { totalValue, totalReturns } = useMemo(() => {
+    if (investment === undefined || rate === undefined || years === undefined) {
+      return { totalValue: 0, totalReturns: 0 };
+    }
     const principal = investment;
     const annualRate = rate / 100;
     const total = principal * Math.pow(1 + annualRate, years);
@@ -52,13 +55,14 @@ export function InvestmentCalculator() {
 
   const chartData = useMemo(
     () => [
-      { name: "Total Investment", value: investment },
+      { name: "Total Investment", value: investment || 0 },
       { name: "Total Returns", value: totalReturns > 0 ? totalReturns : 0 },
     ],
     [investment, totalReturns]
   );
-
+  
   const handleGetAIInsights = () => {
+    if (investment === undefined || rate === undefined || years === undefined) return;
     startTransition(async () => {
       setAiSuitability("");
       setAiInsights("");
@@ -76,10 +80,15 @@ export function InvestmentCalculator() {
     });
   };
 
-  const handleInputChange = (setter: (value: number) => void, min: number, max: number) => (e: React.ChangeEvent<HTMLInputElement>) => {
-    let value = Number(e.target.value);
-    if (value > max) value = max;
-    setter(value);
+  const handleInputChange = (setter: (value: number | undefined) => void, min: number, max: number) => (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    if (value === "") {
+        setter(undefined);
+        return;
+    }
+    let numValue = Number(value);
+    if (numValue > max) numValue = max;
+    setter(numValue);
   };
   
   const handleInputBlur = (setter: (value: number) => void, min: number) => (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -108,7 +117,8 @@ export function InvestmentCalculator() {
                   <Input
                     id="investment-amount"
                     type="number"
-                    value={investment}
+                    value={investment ?? ''}
+                    placeholder="50000"
                     onChange={handleInputChange(setInvestment, 1000, 1000000)}
                     onBlur={handleInputBlur(setInvestment, 1000)}
                     className="w-36 pl-6 pr-2 text-right font-bold text-lg"
@@ -118,7 +128,7 @@ export function InvestmentCalculator() {
                 </div>
               </div>
               <Slider
-                value={[investment]}
+                value={[investment ?? 0]}
                 onValueChange={(v) => setInvestment(v[0])}
                 min={1000}
                 max={1000000}
@@ -133,7 +143,8 @@ export function InvestmentCalculator() {
                   <Input
                     id="interest-rate"
                     type="number"
-                    value={rate}
+                    value={rate ?? ''}
+                    placeholder="7"
                     onChange={handleInputChange(setRate, 1, 20)}
                     onBlur={handleInputBlur(setRate, 1)}
                     className="w-24 pr-6 text-right font-bold text-lg"
@@ -145,7 +156,7 @@ export function InvestmentCalculator() {
                 </div>
               </div>
               <Slider
-                value={[rate]}
+                value={[rate ?? 0]}
                 onValueChange={(v) => setRate(v[0])}
                 min={1}
                 max={20}
@@ -160,7 +171,8 @@ export function InvestmentCalculator() {
                   <Input
                     id="time-period"
                     type="number"
-                    value={years}
+                    value={years ?? ''}
+                    placeholder="10"
                     onChange={handleInputChange(setYears, 1, 50)}
                     onBlur={handleInputBlur(setYears, 1)}
                     className="w-24 pr-2 text-right font-bold text-lg"
@@ -170,7 +182,7 @@ export function InvestmentCalculator() {
                 </div>
               </div>
               <Slider
-                value={[years]}
+                value={[years ?? 0]}
                 onValueChange={(v) => setYears(v[0])}
                 min={1}
                 max={50}
@@ -191,7 +203,7 @@ export function InvestmentCalculator() {
           <CardContent className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
             <div>
               <p className="text-sm text-muted-foreground">Invested Amount</p>
-              <p className="text-2xl font-bold">{formatCurrency(investment)}</p>
+              <p className="text-2xl font-bold">{formatCurrency(investment || 0)}</p>
             </div>
             <div>
               <p className="text-sm text-muted-foreground">Est. Returns</p>
@@ -220,7 +232,7 @@ export function InvestmentCalculator() {
                   cursor={false}
                   content={<ChartTooltipContent 
                     hideLabel 
-                    formatter={(value, name) => [formatCurrency(value), name]}
+                    formatter={(value, name) => [formatCurrency(value as number), name]}
                   />}
                 />
                 <Pie data={chartData} dataKey="value" nameKey="name" innerRadius={60} strokeWidth={5}>
@@ -251,7 +263,11 @@ export function InvestmentCalculator() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <Button onClick={handleGetAIInsights} disabled={isPending} className="w-full">
+            <Button 
+              onClick={handleGetAIInsights} 
+              disabled={isPending || investment === undefined || rate === undefined || years === undefined} 
+              className="w-full"
+            >
               <Bot className="mr-2 h-4 w-4" />
               {isPending ? "Analyzing..." : "Get AI Insights"}
             </Button>
@@ -297,4 +313,3 @@ export function InvestmentCalculator() {
     </div>
   );
 }
-
