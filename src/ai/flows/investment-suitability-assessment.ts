@@ -49,13 +49,13 @@ const prompt = ai.definePrompt({
   name: 'investmentSuitabilityPrompt',
   input: {schema: InvestmentSuitabilityInputSchema},
   output: {schema: InvestmentSuitabilityOutputSchema},
-  prompt: `You are an AI investment advisor. Provide advice on the suitability of an investment based on the following information:
+  prompt: `You are an AI investment advisor. Provide short and precise advice on the suitability of an investment based on the following information:
 
 Investment Amount: {{{investmentAmount}}}
 Interest Rate: {{{interestRate}}}
 Time Period: {{{timePeriod}}} years
 
-Consider factors such as risk tolerance, investment goals, and market conditions. Provide clear and concise advice to help the user make informed decisions. Return advice in a well-formatted paragraph.`,
+Consider factors such as risk tolerance, investment goals, and market conditions to help the user make informed decisions. Return advice in a short, precise paragraph (2-3 sentences).`,
 });
 
 const assessInvestmentSuitabilityFlow = ai.defineFlow(

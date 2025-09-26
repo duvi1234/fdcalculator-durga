@@ -30,15 +30,13 @@ const investmentAdvicePrompt = ai.definePrompt({
   name: 'investmentAdvicePrompt',
   input: {schema: InvestmentAdviceInputSchema},
   output: {schema: InvestmentAdviceOutputSchema},
-  prompt: `You are an AI investment assistant providing advice to users based on their investment parameters.
-
-  Provide insights regarding average returns from different investment instruments and suggest investment strategies tailored to the user's specific conditions.
+  prompt: `You are an AI investment assistant. Provide short and precise insights on investment returns and strategies based on the user's plan.
 
   Investment Amount: {{{investmentAmount}}}
   Interest Rate: {{{interestRate}}}
   Time Period: {{{timePeriod}}}
 
-  Consider these factors to offer smarter decision-making strategies to the user.
+  Offer concise strategies for smarter decision-making. Keep the response to a short, precise paragraph (2-3 sentences).
   `, 
 });
 
